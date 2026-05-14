@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>长辈随身 · 数字病历本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a5c3a;
+    --green-mid: #2d7d52;
+    --green-light: #4caf78;
+    --green-pale: #e8f5ee;
+    --green-ultra: #f0faf4;
+    --gold: #e8a020;
+    --gold-light: #fdf3e0;
+    --red-soft: #e05555;
+    --blue-soft: #4a90d9;
+    --blue-pale: #e8f2fc;
+    --text-dark: #1a2e1e;
+    --text-mid: #4a6350;
+    --text-light: #8aaa93;
+    --border: #d4eadc;
+    --white: #ffffff;
+    --bg: #f4faf6;
+    --shadow: 0 2px 16px rgba(26,92,58,0.10);
+    --shadow-card: 0 4px 24px rgba(26,92,58,0.13);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 80px;
+    position: relative;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 0; }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, #3d9e68 100%);
+    padding: 44px 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -30px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .app-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -20px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .header-title { color: white; }
+  .header-title h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 7px;
+    backdrop-filter: blur(8px);
+  }
+  .header-subtitle {
+    color: rgba(255,255,255,0.78);
+    font-size: 0.82rem;
+    margin-top: 4px;
+  }
+  .header-avatar-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 14px;
+    padding: 8px 13px;
+    color: white;
+    font-size: 0.78rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .header-avatar-btn:active { background: rgba(255,255,255,0.25); }
+
+  .header-features {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .feature-pill {
+    flex: 1;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    color: white;
+    backdrop-filter: blur(6px);
+  }
+  .feature-pill .icon { font-size: 1.1rem; display: block; }
+  .feature-pill .label { font-size: 0.64rem; margin-top: 3px; opacity: 0.9; line-height: 1.3; }
+
+  .privacy-bar {
+    margin: 0 16px;
+    background: var(--green-pale);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--green-dark);
+    margin-top: -1px;
+  }
+  .privacy-bar span { flex: 1; }
+
+  /* ===== SECTION ===== */
+  .section { padding: 20px 16px 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+  }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .section-action {
+    font-size: 0.78rem;
+    color: var(--green-mid);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+
+  /* ===== QUICK ACTIONS ===== */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quick-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .quick-item:active .quick-icon { transform: scale(0.93); }
+  .quick-icon.green { background: linear-gradient(135deg, #2d7d52, #4caf78); }
+  .quick-icon.blue { background: linear-gradient(135deg, #3a7bbf, #5ea5e8); }
+  .quick-icon.orange { background: linear-gradient(135deg, #d4822a, #f0a84e); }
+  .quick-icon.purple { background: linear-gradient(135deg, #7a4fbf, #a07de0); }
+  .quick-icon.teal { background: linear-gradient(135deg, #2a8a8a, #4ab8b8); }
+  .quick-label { font-size: 0.68rem; color: var(--text-mid); text-align: center; line-height: 1.3; }
+
+  /* ===== MEDICAL CARD ===== */
+  .medical-card-wrap {
+    margin: 0 16px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(45,125,82,0.15);
+  }
+  .card-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .card-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 2.5px solid rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .card-info { flex: 1; color: white; }
+  .card-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gender-age { font-size: 0.8rem; opacity: 0.85; font-weight: 400; }
+  .card-details { font-size: 0.75rem; opacity: 0.82; margin-top: 3px; line-height: 1.7; }
+  .card-qr {
+    width: 62px;
+    height: 62px;
+    background: white;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .card-qr .qr-note {
+    font-size: 0.5rem;
+    color: var(--green-dark);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    width: 44px;
+    height: 44px;
+  }
+  .qr-cell {
+    background: var(--green-dark);
+    border-radius: 1px;
+  }
+  .qr-cell.empty { background: white; }
+
+  .card-body {
+    background: white;
+    padding: 14px 16px;
+  }
+  .card-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .card-section {}
+  .card-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    border-left: 3px solid var(--green-light);
+    padding-left: 7px;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+  .card-section-full {
+    grid-column: 1 / -1;
+  }
+  .card-section-content {
+    font-size: 0.75rem;
+    color: var(--text-mid);
+    line-height: 1.65;
+  }
+  .tag-red { color: var(--red-soft); font-weight: 500; }
+  .tag-blue { color: var(--blue-soft); }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .card-updated { font-size: 0.68rem; color: var(--text-light); }
+  .update-btn {
+    font-size: 0.72rem;
+    color: var(--green-mid);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    background: var(--green-pale);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ===== TODAY CHECKLIST ===== */
+  .checklist-card {
+    margin: 0 16px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .checklist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 0;
+  }
+  .checklist-title { font-size: 1rem; font-weight: 700; }
+  .checklist-subtitle {
+    font-size: 0.7rem;
+    background: var(--gold-light);
+    color: var(--gold);
+    border: 1px solid #f0d090;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .checklist-btn {
+    background: linear-gradient(135deg, var(--gold) 0%, #f0b840 100%);
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 22px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(232,160,32,0.35);
+    transition: transform 0.15s;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .checklist-btn:active { transform: scale(0.96); }
+  .checklist-items { padding: 12px 16px 16px; }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 5px 0;
+    font-size: 0.82rem;
+    color: var(--text-mid);
+  }
+  .checklist-check { color: var(--green-light); font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+  .checklist-img {
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 8px;
+    margin-top: -20px;
+  }
+  .clipboard-icon { font-size: 3.5rem; opacity: 0.12; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 8px 0 16px;
+    box-shadow: 0 -4px 20px rgba(26,92,58,0.08);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    padding: 4px 0;
+  }
+  .nav-icon { font-size: 1.3rem; }
+  .nav-label { font-size: 0.62rem; color: var(--text-light); }
+  .nav-item.active .nav-label { color: var(--green-mid); }
+  .nav-add {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: white;
+    box-shadow: 0 4px 16px rgba(45,125,82,0.4);
+    margin-top: -14px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .nav-add:active { transform: scale(0.93); }
+
+  /* ===== MODALS ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-width: 430px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: #e0e0e0;
+    border-radius: 2px;
+    margin: 0 auto 18px;
+  }
+  .modal-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-dark);
+  }
+
+  /* ===== FORM ===== */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--text-dark);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(76,175,120,0.12);
+  }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    border-left: 3px solid var(--green-light);
+    padding-left: 8px;
+    margin: 16px 0 12px;
+  }
+
+  /* Drug list */
+  .drug-list { display: flex; flex-direction: column; gap: 8px; }
+  .drug-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--green-ultra);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+  .drug-item input {
+    flex: 2;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.82rem;
+    font-family: 'Noto Sans SC', sans-serif;
+    outline: none;
+    background: white;
+  }
+  .drug-item input:focus { border-color: var(--green-mid); }
+  .drug-item input.small { flex: 1; }
+  .drug-remove {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #fde8e8;
+    color: var(--red-soft);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .add-btn {
+    border: 1.5px dashed var(--green-light);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--green-mid);
+    padding: 9px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Noto Sans SC', sans-serif;
+    transition: background 0.2s;
+  }
+  .add-btn:active { background: var(--green-pale); }
+
+  .save-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    font-family: 'Noto Sans SC', sans-serif;
+    box-shadow: 0 4px 14px rgba(45,125,82,0.3);
+    transition: transform 0.15s;
+  }
+  .save-btn:active { transform: scale(0.98); }
+  .cancel-btn {
+    width: 100%;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    margin-top: 8px;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  /* ===== PROFILE LIST ===== */
+  .profile-list { display: flex; flex-direction: column; gap: 10px; }
+  .profile-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--green-ultra);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .profile-item.active-profile {
+    border-color: var(--green-light);
+    background: var(--green-pale);
+  }
+  .profile-ava {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .profile-info { flex: 1; }
+  .profile-name { font-size: 0.92rem; font-weight: 600; color: var(--text-dark); }
+  .profile-sub { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+  .profile-arrow { color: var(--text-light); }
+
+  /* ===== CHECKLIST MODAL ===== */
+  .checklist-modal-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist-modal-item:last-child { border-bottom: none; }
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--green-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--green-mid);
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .check-circle.checked {
+    background: var(--green-light);
+    color: white;
+    border-color: var(--green-light);
+  }
+  .checklist-modal-text {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    line-height: 1.5;
+  }
+  .checklist-modal-sub {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* ===== MEDICINE VIEW MODAL ===== */
+  .med-view-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .med-view-item:last-child { border-bottom: none; }
+  .med-name { font-size: 0.9rem; font-weight: 500; color: var(--text-dark); }
+  .med-meta { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .med-dose {
+    background: var(--green-pale);
+    color: var(--green-dark);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .allergy-tag {
+    display: inline-block;
+    background: #fde8e8;
+    color: var(--red-soft);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin: 3px 3px 3px 0;
+    border: 1px solid #f0bbbb;
+  }
+  .history-tag {
+    display: inline-block;
+    background: var(--blue-pale);
+    color: var(--blue-soft);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin: 3px 3px 3px 0;
+    border: 1px solid #c0d8f0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-light);
+  }
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+  .spacer { height: 12px; }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--green-dark);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== VIEW MODAL SECTIONS ===== */
+  .view-section { margin-bottom: 18px; }
+  .view-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    border-left: 3px solid var(--green-light);
+    padding-left: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* ===== REPORT PAGE ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .report-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin: 0 16px;
+    border: 1px solid var(--border);
+  }
+  .report-stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--green-ultra);
+    border-radius: var(--radius-sm);
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); font-family: 'Noto Serif SC', serif; }
+  .stat-label { font-size: 0.65rem; color: var(--text-light); margin-top: 3px; }
+
+  .profile-page-header {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    padding: 50px 20px 24px;
+    text-align: center;
+    color: white;
+  }
+  .profile-page-ava {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 3px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 10px;
+  }
+  .settings-list { margin: 0 16px; }
+  .settings-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: white;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .settings-item-left { display: flex; align-items: center; gap: 12px; }
+  .settings-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+  .settings-label { font-size: 0.9rem; font-weight: 500; }
+
+  .danger-btn {
+    width: calc(100% - 32px);
+    margin: 16px;
+    background: #fde8e8;
+    color: var(--red-soft);
+    border: 1.5px solid #f0bbbb;
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-title">
+        <h1>长辈随身<br>数字病历本</h1>
+        <div class="header-badge">🛡️ 父母医疗护照</div>
+        <div class="header-subtitle">陪诊不慌乱，父母的健康说明书。</div>
+      </div>
+      <button class="header-avatar-btn" onclick="showProfileSelector()">
+        👤 <span id="current-profile-name">选择档案</span> ›
+      </button>
+    </div>
+    <div class="header-features">
+      <div class="feature-pill">
+        <span class="icon">📱</span>
+        <span class="label">本地存储<br>仅在设备</span>
+      </div>
+      <div class="feature-pill">
+        <span class="icon">📶</span>
+        <span class="label">断网可用<br>随时查看</span>
+      </div>
+      <div class="feature-pill">
+        <span class="icon">🔒</span>
+        <span class="label">隐私更安心<br>不上云端</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="privacy-bar">
+    🔒 <span>所有数据仅存储在本机，绝不上传云端</span> ›
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">快速操作</div>
+      <div class="section-action" onclick="showProfileSelector()">👥 管理家人 ›</div>
+    </div>
+    <div class="quick-grid">
+      <div class="quick-item" onclick="openModal('modal-basic')">
+        <div class="quick-icon green">📋</div>
+        <div class="quick-label">基本<br>信息</div>
+      </div>
+      <div class="quick-item" onclick="openModal('modal-history')">
+        <div class="quick-icon blue">💊</div>
+        <div class="quick-label">既往<br>病史</div>
+      </div>
+      <div class="quick-item" onclick="openModal('modal-medicine')">
+        <div class="quick-icon orange">💉</div>
+        <div class="quick-label">用药<br>清单</div>
+      </div>
+      <div class="quick-item" onclick="openModal('modal-allergy')">
+        <div class="quick-icon purple">⚠️</div>
+        <div class="quick-label">过敏<br>史</div>
+      </div>
+      <div class="quick-item" onclick="openModal('modal-surgery')">
+        <div class="quick-icon teal">🔬</div>
+        <div class="quick-label">手术<br>记录</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">医疗名片 <span style="font-size:0.72rem;color:var(--text-light);font-weight:400">一圈看懂健康状况</span></div>
+      <div class="section-action" onclick="openModal('modal-card-view')">预览 👁</div>
+    </div>
+    <div class="medical-card-wrap" id="medical-card">
+      <div class="card-header">
+        <div class="card-avatar" id="card-avatar">👴</div>
+        <div class="card-info">
+          <div class="card-name" id="card-name">—</div>
+          <div class="card-details" id="card-details">
+            出生：—<br>身高：— 血型：—<br>联系方式：—
+          </div>
+        </div>
+        <div class="card-qr">
+          <div class="qr-grid" id="qr-grid"></div>
+          <div class="qr-note">长按保存<br>就诊出示</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-sections" id="card-sections">
+          <div class="empty-state" style="grid-column:1/-1;padding:20px">
+            <div class="empty-icon">📋</div>
+            <p>请先建立档案<br>点击上方快速操作开始录入</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-updated" id="card-updated">尚未录入数据</div>
+          <div class="update-btn" onclick="refreshCard()">🔄 更新</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="checklist-card">
+      <div class="checklist-header">
+        <div>
+          <div class="checklist-title">今日问诊清单</div>
+        </div>
+        <div class="checklist-subtitle">就诊前一键生成</div>
+      </div>
+      <div style="padding:0 16px 0">
+        <button class="checklist-btn" onclick="openModal('modal-checklist')" style="margin-top:12px">一键生成</button>
+      </div>
+      <div class="checklist-items" id="home-checklist-preview">
+        <div class="checklist-item"><span class="checklist-check">✓</span><span>近期血压、血糖控制情况如何？</span></div>
+        <div class="checklist-item"><span class="checklist-check">✓</span><span>目前用药是否需要调整？</span></div>
+        <div class="checklist-item"><span class="checklist-check">✓</span><span>最近的检查结果是否正常？</span></div>
+        <div class="checklist-item"><span class="checklist-check">✓</span><span>是否需要增加或减少某些检查？</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+</div>
+
+<!-- ===== FAMILY PAGE ===== -->
+<div class="page" id="page-family">
+  <div class="app-header" style="padding-bottom:20px">
+    <h1 style="color:white;font-family:'Noto Serif SC',serif;font-size:1.4rem;padding-top:8px">家人档案</h1>
+    <p style="color:rgba(255,255,255,0.75);font-size:0.8rem;margin-top:5px">管理所有家人的健康档案</p>
+  </div>
+  <div class="section">
+    <div class="profile-list" id="profile-list-page"></div>
+    <button class="add-btn" style="margin-top:12px" onclick="openModal('modal-new-profile')">➕ 新建家人档案</button>
+  </div>
+</div>
+
+<!-- ===== REPORT PAGE ===== -->
+<div class="page" id="page-report">
+  <div class="app-header" style="padding-bottom:20px">
+    <h1 style="color:white;font-family:'Noto Serif SC',serif;font-size:1.4rem;padding-top:8px">健康报告</h1>
+    <p style="color:rgba(255,255,255,0.75);font-size:0.8rem;margin-top:5px">当前档案健康概览</p>
+  </div>
+  <div class="section" id="report-content">
+    <div class="report-card">
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <p>请先选择并完善档案信息<br>健康报告将自动生成</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MY PAGE ===== -->
+<div class="page" id="page-my">
+  <div class="profile-page-header">
+    <div class="profile-page-ava" id="my-page-ava">🏠</div>
+    <div style="font-size:1.1rem;font-weight:700" id="my-page-name">长辈随身</div>
+    <div style="font-size:0.78rem;opacity:0.75;margin-top:4px">数字病历本 · 家庭健康管家</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="settings-list">
+    <div class="settings-item" onclick="openModal('modal-new-profile')">
+      <div class="settings-item-left">
+        <div class="settings-icon" style="background:#e8f5ee">👥</div>
+        <div class="settings-label">新建家人档案</div>
+      </div>
+      <div>›</div>
+    </div>
+    <div class="settings-item" onclick="openModal('modal-basic')">
+      <div class="settings-item-left">
+        <div class="settings-icon" style="background:#e8f5ee">📋</div>
+        <div class="settings-label">编辑当前档案</div>
+      </div>
+      <div>›</div>
+    </div>
+    <div class="settings-item" onclick="openModal('modal-medicine')">
+      <div class="settings-item-left">
+        <div class="settings-icon" style="background:#fdf3e0">💊</div>
+        <div class="settings-label">用药清单管理</div>
+      </div>
+      <div>›</div>
+    </div>
+    <div class="settings-item" onclick="openModal('modal-checklist')">
+      <div class="settings-item-left">
+        <div class="settings-icon" style="background:#fdf3e0">📝</div>
+        <div class="settings-label">生成问诊清单</div>
+      </div>
+      <div>›</div>
+    </div>
+  </div>
+  <button class="danger-btn" onclick="confirmClear()">🗑️ 清除当前档案数据</button>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">首页</div>
+  </div>
+  <div class="nav-item" id="nav-family" onclick="switchPage('family')">
+    <div class="nav-icon">👥</div>
+    <div class="nav-label">家人档案</div>
+  </div>
+  <div class="nav-add" onclick="openModal('modal-add-menu')">＋</div>
+  <div class="nav-item" id="nav-report" onclick="switchPage('report')">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">健康报告</div>
+  </div>
+  <div class="nav-item" id="nav-my" onclick="switchPage('my')">
+    <div class="nav-icon">👤</div>
+    <div class="nav-label">我的</div>
+  </div>
+</nav>
+
+<!-- ===== MODAL: ADD MENU ===== -->
+<div class="modal-overlay" id="modal-add-menu">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">添加记录</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="settings-item" onclick="closeModal('modal-add-menu');openModal('modal-basic')">
+        <div class="settings-item-left">
+          <div class="settings-icon" style="background:#e8f5ee;font-size:1.3rem">📋</div>
+          <div><div class="settings-label">基本信息</div><div style="font-size:0.72rem;color:var(--text-light);margin-top:2px">年龄/身高/血型/联系方式</div></div>
+        </div><div>›</div>
+      </div>
+      <div class="settings-item" onclick="closeModal('modal-add-menu');openModal('modal-history')">
+        <div class="settings-item-left">
+          <div class="settings-icon" style="background:#e8f2fc;font-size:1.3rem">💊</div>
+          <div><div class="settings-label">既往病史</div><div style="font-size:0.72rem;color:var(--text-light);margin-top:2px">疾病/手术记录</div></div>
+        </div><div>›</div>
+      </div>
+      <div class="settings-item" onclick="closeModal('modal-add-menu');openModal('modal-medicine')">
+        <div class="settings-item-left">
+          <div class="settings-icon" style="background:#fdf3e0;font-size:1.3rem">💉</div>
+          <div><div class="settings-label">用药清单</div><div style="font-size:0.72rem;color:var(--text-light);margin-top:2px">药物/剂量/频率</div></div>
+        </div><div>›</div>
+      </div>
+      <div class="settings-item" onclick="closeModal('modal-add-menu');openModal('modal-allergy')">
+        <div class="settings-item-left">
+          <div class="settings-icon" style="background:#fde8f8;font-size:1.3rem">⚠️</div>
+          <div><div class="settings-label">过敏史</div><div style="font-size:0.72rem;color:var(--text-light);margin-top:2px">药物/食物过敏</div></div>
+        </div><div>›</div>
+      </div>
+      <div class="settings-item" onclick="closeModal('modal-add-menu');openModal('modal-surgery')">
+        <div class="settings-item-left">
+          <div class="settings-icon" style="background:#e8f5ee;font-size:1.3rem">🔬</div>
+          <div><div class="settings-label">手术/检查记录</div><div style="font-size:0.72rem;color:var(--text-light);margin-top:2px">手术史/化验单</div></div>
+        </div><div>›</div>
+      </div>
+    </div>
+    <button class="cancel-btn" onclick="closeModal('modal-add-menu')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: NEW PROFILE ===== -->
+<div class="modal-overlay" id="modal-new-profile">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">新建家人档案</div>
+    <div class="form-group">
+      <label class="form-label">称呼 / 姓名 *</label>
+      <input class="form-input" id="np-name" placeholder="例：爸爸、妈妈、张建国">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">性别</label>
+        <select class="form-select" id="np-gender">
+          <option value="male">男</option>
+          <option value="female">女</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">与我的关系</label>
+        <select class="form-select" id="np-relation">
+          <option>父亲</option>
+          <option>母亲</option>
+          <option>祖父</option>
+          <option>祖母</option>
+          <option>配偶</option>
+          <option>其他</option>
+        </select>
+      </div>
+    </div>
+    <button class="save-btn" onclick="createProfile()">建立档案</button>
+    <button class="cancel-btn" onclick="closeModal('modal-new-profile')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: PROFILE SELECTOR ===== -->
+<div class="modal-overlay" id="modal-profile-selector">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">选择家人档案</div>
+    <div class="profile-list" id="profile-selector-list"></div>
+    <button class="add-btn" style="margin-top:12px" onclick="closeModal('modal-profile-selector');openModal('modal-new-profile')">➕ 新建家人档案</button>
+    <button class="cancel-btn" onclick="closeModal('modal-profile-selector')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: BASIC INFO ===== -->
+<div class="modal-overlay" id="modal-basic">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">基本信息</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">姓名</label>
+        <input class="form-input" id="b-name" placeholder="真实姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">出生日期</label>
+        <input class="form-input" id="b-birth" type="date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">身高 (cm)</label>
+        <input class="form-input" id="b-height" type="number" placeholder="170">
+      </div>
+      <div class="form-group">
+        <label class="form-label">体重 (kg)</label>
+        <input class="form-input" id="b-weight" type="number" placeholder="65">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">血型</label>
+        <select class="form-select" id="b-blood">
+          <option value="">不详</option>
+          <option>A型</option>
+          <option>B型</option>
+          <option>O型</option>
+          <option>AB型</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">性别</label>
+        <select class="form-select" id="b-gender">
+          <option value="male">男</option>
+          <option value="female">女</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" id="b-phone" type="tel" placeholder="138 **** 8888">
+    </div>
+    <div class="form-group">
+      <label class="form-label">紧急联系人及电话</label>
+      <input class="form-input" id="b-emergency" placeholder="子女姓名 + 电话">
+    </div>
+    <div class="form-group">
+      <label class="form-label">其他备注（吸烟/饮酒等）</label>
+      <textarea class="form-textarea" id="b-note" placeholder="例：无吸烟史，少量饮酒" style="min-height:60px"></textarea>
+    </div>
+    <button class="save-btn" onclick="saveBasic()">保存基本信息</button>
+    <button class="cancel-btn" onclick="closeModal('modal-basic')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: DISEASE HISTORY ===== -->
+<div class="modal-overlay" id="modal-history">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">既往病史</div>
+    <p style="font-size:0.8rem;color:var(--text-light);margin-bottom:12px">记录已确诊的慢性病、重大疾病</p>
+    <div class="drug-list" id="history-list"></div>
+    <button class="add-btn" onclick="addHistoryItem()" style="margin-top:8px">➕ 添加疾病</button>
+    <button class="save-btn" onclick="saveHistory()">保存病史</button>
+    <button class="cancel-btn" onclick="closeModal('modal-history')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: MEDICINE ===== -->
+<div class="modal-overlay" id="modal-medicine">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💊 用药清单</div>
+    <p style="font-size:0.8rem;color:var(--text-light);margin-bottom:12px">请如实录入正在服用的所有药物</p>
+    <div class="drug-list" id="medicine-list"></div>
+    <button class="add-btn" onclick="addMedicineItem()" style="margin-top:8px">➕ 添加药物</button>
+    <button class="save-btn" onclick="saveMedicine()">保存用药清单</button>
+    <button class="cancel-btn" onclick="closeModal('modal-medicine')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: ALLERGY ===== -->
+<div class="modal-overlay" id="modal-allergy">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚠️ 过敏史</div>
+    <p style="font-size:0.8rem;color:var(--text-light);margin-bottom:12px">药物、食物过敏，医生必须知道</p>
+    <div class="drug-list" id="allergy-list"></div>
+    <button class="add-btn" onclick="addAllergyItem()" style="margin-top:8px">➕ 添加过敏项目</button>
+    <button class="save-btn" onclick="saveAllergy()">保存过敏史</button>
+    <button class="cancel-btn" onclick="closeModal('modal-allergy')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: SURGERY ===== -->
+<div class="modal-overlay" id="modal-surgery">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔬 手术 / 检查记录</div>
+    <div class="drug-list" id="surgery-list"></div>
+    <button class="add-btn" onclick="addSurgeryItem()" style="margin-top:8px">➕ 添加手术/检查</button>
+    <button class="save-btn" onclick="saveSurgery()">保存记录</button>
+    <button class="cancel-btn" onclick="closeModal('modal-surgery')">取消</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: CARD VIEW ===== -->
+<div class="modal-overlay" id="modal-card-view">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">医疗名片预览</div>
+    <div id="card-view-content"></div>
+    <button class="save-btn" onclick="closeModal('modal-card-view')">关闭</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: CHECKLIST ===== -->
+<div class="modal-overlay" id="modal-checklist">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📝 今日问诊清单</div>
+    <p style="font-size:0.78rem;color:var(--text-light);margin-bottom:14px">根据档案自动生成，就诊前请医生逐项确认</p>
+    <div id="checklist-items"></div>
+    <button class="save-btn" onclick="closeModal('modal-checklist')">完成</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let appData = {
+  profiles: [],
+  currentProfileId: null
+};
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('elderHealthPassport');
+    if (saved) appData = JSON.parse(saved);
+  } catch(e) {}
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('elderHealthPassport', JSON.stringify(appData));
+  } catch(e) {}
+}
+
+function getCurrentProfile() {
+  return appData.profiles.find(p => p.id === appData.currentProfileId) || null;
+}
+
+function getProfileById(id) {
+  return appData.profiles.find(p => p.id === id) || null;
+}
+
+// ===== INIT =====
+loadData();
+
+// Auto-select first profile
+if (appData.profiles.length > 0 && !appData.currentProfileId) {
+  appData.currentProfileId = appData.profiles[0].id;
+}
+
+// Generate demo QR pattern
+function buildQR() {
+  const grid = document.getElementById('qr-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const pattern = [1,1,1,0,1,1,0,1,1,1,1,0,0,0,1,1,1,0,1,0,1,0,0,1,0];
+  pattern.forEach(v => {
+    const cell = document.createElement('div');
+    cell.className = 'qr-cell' + (v ? '' : ' empty');
+    grid.appendChild(cell);
+  });
+}
+buildQR();
+
+// ===== PAGE SWITCH =====
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+
+  if (page === 'family') renderFamilyPage();
+  if (page === 'report') renderReport();
+  if (page === 'my') renderMyPage();
+  window.scrollTo(0, 0);
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  if (id === 'modal-basic') fillBasicForm();
+  if (id === 'modal-history') fillHistoryForm();
+  if (id === 'modal-medicine') fillMedicineForm();
+  if (id === 'modal-allergy') fillAllergyForm();
+  if (id === 'modal-surgery') fillSurgeryForm();
+  if (id === 'modal-profile-selector') renderProfileSelector();
+  if (id === 'modal-card-view') renderCardView();
+  if (id === 'modal-checklist') renderChecklist();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+});
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== PROFILE MANAGEMENT =====
+function createProfile() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) { showToast('请输入称呼或姓名'); return; }
+  const gender = document.getElementById('np-gender').value;
+  const relation = document.getElementById('np-relation').value;
+  const profile = {
+    id: Date.now().toString(),
+    nickname: name,
+    gender,
+    relation,
+    basic: {},
+    history: [],
+    medicines: [],
+    allergies: [],
+    surgeries: [],
+    updatedAt: new Date().toLocaleDateString('zh-CN')
+  };
+  appData.profiles.push(profile);
+  appData.currentProfileId = profile.id;
+  saveData();
+  closeModal('modal-new-profile');
+  document.getElementById('np-name').value = '';
+  updateUI();
+  showToast('✅ 档案已建立：' + name);
+}
+
+function showProfileSelector() {
+  openModal('modal-profile-selector');
+}
+
+function renderProfileSelector() {
+  const list = document.getElementById('profile-selector-list');
+  if (!list) return;
+  if (appData.profiles.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>还没有家人档案<br>点击下方新建</p></div>';
+    return;
+  }
+  list.innerHTML = appData.profiles.map(p => `
+    <div class="profile-item ${p.id === appData.currentProfileId ? 'active-profile' : ''}" onclick="selectProfile('${p.id}')">
+      <div class="profile-ava">${p.gender === 'female' ? '👵' : '👴'}</div>
+      <div class="profile-info">
+        <div class="profile-name">${p.nickname}</div>
+        <div class="profile-sub">${p.relation} · ${p.basic.name || '未填写基本信息'}</div>
+      </div>
+      <div class="profile-arrow">${p.id === appData.currentProfileId ? '✓' : '›'}</div>
+    </div>
+  `).join('');
+}
+
+function selectProfile(id) {
+  appData.currentProfileId = id;
+  saveData();
+  closeModal('modal-profile-selector');
+  updateUI();
+  showToast('已切换档案');
+}
+
+function renderFamilyPage() {
+  const list = document.getElementById('profile-list-page');
+  if (!list) return;
+  if (appData.profiles.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>还没有家人档案</p></div>';
+    return;
+  }
+  list.innerHTML = appData.profiles.map(p => `
+    <div class="profile-item ${p.id === appData.currentProfileId ? 'active-profile' : ''}" onclick="selectProfileFromPage('${p.id}')">
+      <div class="profile-ava">${p.gender === 'female' ? '👵' : '👴'}</div>
+      <div class="profile-info">
+        <div class="profile-name">${p.nickname} ${p.id === appData.currentProfileId ? '<span style="color:var(--green-mid);font-size:0.7rem">（当前）</span>' : ''}</div>
+        <div class="profile-sub">${p.relation} · 用药${p.medicines.length}种 · 病史${p.history.length}项</div>
+      </div>
+      <div class="profile-arrow">›</div>
+    </div>
+  `).join('');
+}
+
+function selectProfileFromPage(id) {
+  appData.currentProfileId = id;
+  saveData();
+  renderFamilyPage();
+  updateUI();
+  switchPage('home');
+  showToast('已切换档案');
+}
+
+// ===== BASIC INFO =====
+function fillBasicForm() {
+  const p = getCurrentProfile();
+  const b = p ? (p.basic || {}) : {};
+  document.getElementById('b-name').value = b.name || '';
+  document.getElementById('b-birth').value = b.birth || '';
+  document.getElementById('b-height').value = b.height || '';
+  document.getElementById('b-weight').value = b.weight || '';
+  document.getElementById('b-blood').value = b.blood || '';
+  document.getElementById('b-gender').value = b.gender || 'male';
+  document.getElementById('b-phone').value = b.phone || '';
+  document.getElementById('b-emergency').value = b.emergency || '';
+  document.getElementById('b-note').value = b.note || '';
+}
+
+function saveBasic() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  p.basic = {
+    name: document.getElementById('b-name').value,
+    birth: document.getElementById('b-birth').value,
+    height: document.getElementById('b-height').value,
+    weight: document.getElementById('b-weight').value,
+    blood: document.getElementById('b-blood').value,
+    gender: document.getElementById('b-gender').value,
+    phone: document.getElementById('b-phone').value,
+    emergency: document.getElementById('b-emergency').value,
+    note: document.getElementById('b-note').value
+  };
+  p.updatedAt = new Date().toLocaleDateString('zh-CN');
+  saveData();
+  closeModal('modal-basic');
+  updateUI();
+  showToast('✅ 基本信息已保存');
+}
+
+// ===== DISEASE HISTORY =====
+function fillHistoryForm() {
+  const p = getCurrentProfile();
+  const items = p ? (p.history || []) : [];
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+  if (items.length === 0) addHistoryItem();
+  else items.forEach(item => addHistoryItem(item));
+}
+
+function addHistoryItem(data = {}) {
+  const list = document.getElementById('history-list');
+  const div = document.createElement('div');
+  div.className = 'drug-item';
+  div.innerHTML = `
+    <input placeholder="疾病名称（如高血压）" value="${data.disease || ''}" class="disease-name" style="flex:2">
+    <input placeholder="病程（如10年）" value="${data.duration || ''}" class="disease-duration" style="flex:1">
+    <button class="drug-remove" onclick="this.parentElement.remove()">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function saveHistory() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  const items = [];
+  document.querySelectorAll('#history-list .drug-item').forEach(row => {
+    const disease = row.querySelector('.disease-name').value.trim();
+    if (disease) items.push({ disease, duration: row.querySelector('.disease-duration').value.trim() });
+  });
+  p.history = items;
+  p.updatedAt = new Date().toLocaleDateString('zh-CN');
+  saveData();
+  closeModal('modal-history');
+  updateUI();
+  showToast('✅ 病史已保存（' + items.length + '项）');
+}
+
+// ===== MEDICINE =====
+function fillMedicineForm() {
+  const p = getCurrentProfile();
+  const items = p ? (p.medicines || []) : [];
+  const list = document.getElementById('medicine-list');
+  list.innerHTML = '';
+  if (items.length === 0) addMedicineItem();
+  else items.forEach(item => addMedicineItem(item));
+}
+
+function addMedicineItem(data = {}) {
+  const list = document.getElementById('medicine-list');
+  const div = document.createElement('div');
+  div.className = 'drug-item';
+  div.style.flexWrap = 'wrap';
+  div.innerHTML = `
+    <input placeholder="药物名称" value="${data.name || ''}" class="med-name" style="flex:3">
+    <input placeholder="剂量（如5mg）" value="${data.dose || ''}" class="med-dose" style="flex:2">
+    <input placeholder="频率（如每日1次）" value="${data.freq || ''}" class="med-freq" style="flex:2">
+    <button class="drug-remove" onclick="this.parentElement.remove()">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function saveMedicine() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  const items = [];
+  document.querySelectorAll('#medicine-list .drug-item').forEach(row => {
+    const name = row.querySelector('.med-name').value.trim();
+    if (name) items.push({
+      name,
+      dose: row.querySelector('.med-dose').value.trim(),
+      freq: row.querySelector('.med-freq').value.trim()
+    });
+  });
+  p.medicines = items;
+  p.updatedAt = new Date().toLocaleDateString('zh-CN');
+  saveData();
+  closeModal('modal-medicine');
+  updateUI();
+  showToast('✅ 用药清单已保存（' + items.length + '种）');
+}
+
+// ===== ALLERGY =====
+function fillAllergyForm() {
+  const p = getCurrentProfile();
+  const items = p ? (p.allergies || []) : [];
+  const list = document.getElementById('allergy-list');
+  list.innerHTML = '';
+  if (items.length === 0) addAllergyItem();
+  else items.forEach(item => addAllergyItem(item));
+}
+
+function addAllergyItem(data = {}) {
+  const list = document.getElementById('allergy-list');
+  const div = document.createElement('div');
+  div.className = 'drug-item';
+  div.innerHTML = `
+    <input placeholder="过敏原（如青霉素）" value="${data.item || ''}" class="al-item" style="flex:2">
+    <select class="al-type" style="flex:1;border:1px solid var(--border);border-radius:8px;padding:7px;font-size:0.82rem;font-family:'Noto Sans SC',sans-serif;outline:none">
+      <option value="药物" ${data.type==='药物'?'selected':''}>药物</option>
+      <option value="食物" ${data.type==='食物'?'selected':''}>食物</option>
+      <option value="其他" ${data.type==='其他'?'selected':''}>其他</option>
+    </select>
+    <input placeholder="反应（如皮疹）" value="${data.reaction || ''}" class="al-reaction" style="flex:1.5">
+    <button class="drug-remove" onclick="this.parentElement.remove()">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function saveAllergy() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  const items = [];
+  document.querySelectorAll('#allergy-list .drug-item').forEach(row => {
+    const item = row.querySelector('.al-item').value.trim();
+    if (item) items.push({
+      item,
+      type: row.querySelector('.al-type').value,
+      reaction: row.querySelector('.al-reaction').value.trim()
+    });
+  });
+  p.allergies = items;
+  p.updatedAt = new Date().toLocaleDateString('zh-CN');
+  saveData();
+  closeModal('modal-allergy');
+  updateUI();
+  showToast('✅ 过敏史已保存（' + items.length + '项）');
+}
+
+// ===== SURGERY =====
+function fillSurgeryForm() {
+  const p = getCurrentProfile();
+  const items = p ? (p.surgeries || []) : [];
+  const list = document.getElementById('surgery-list');
+  list.innerHTML = '';
+  if (items.length === 0) addSurgeryItem();
+  else items.forEach(item => addSurgeryItem(item));
+}
+
+function addSurgeryItem(data = {}) {
+  const list = document.getElementById('surgery-list');
+  const div = document.createElement('div');
+  div.className = 'drug-item';
+  div.innerHTML = `
+    <input placeholder="手术/检查名称" value="${data.name || ''}" class="sur-name" style="flex:3">
+    <input placeholder="日期（如2020-06）" value="${data.date || ''}" class="sur-date" style="flex:2">
+    <button class="drug-remove" onclick="this.parentElement.remove()">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function saveSurgery() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  const items = [];
+  document.querySelectorAll('#surgery-list .drug-item').forEach(row => {
+    const name = row.querySelector('.sur-name').value.trim();
+    if (name) items.push({ name, date: row.querySelector('.sur-date').value.trim() });
+  });
+  p.surgeries = items;
+  p.updatedAt = new Date().toLocaleDateString('zh-CN');
+  saveData();
+  closeModal('modal-surgery');
+  updateUI();
+  showToast('✅ 手术记录已保存（' + items.length + '项）');
+}
+
+// ===== RENDER CARD =====
+function calcAge(birth) {
+  if (!birth) return null;
+  const b = new Date(birth);
+  const now = new Date();
+  return now.getFullYear() - b.getFullYear();
+}
+
+function refreshCard() {
+  updateUI();
+  showToast('✅ 医疗名片已更新');
+}
+
+function updateUI() {
+  const p = getCurrentProfile();
+
+  // Update profile name button
+  document.getElementById('current-profile-name').textContent = p ? p.nickname : '选择档案';
+
+  // Update avatar
+  const avatarEl = document.getElementById('card-avatar');
+  if (p) avatarEl.textContent = p.gender === 'female' ? '👵' : '👴';
+
+  // Update card header
+  const b = p ? (p.basic || {}) : {};
+  const name = b.name || (p ? p.nickname : '—');
+  const age = b.birth ? calcAge(b.birth) + '岁' : '';
+  const genderSymbol = (b.gender || (p ? p.gender : 'male')) === 'female' ? '♀' : '♂';
+
+  document.getElementById('card-name').innerHTML = `${name} <span class="gender-age">${genderSymbol} ${age}</span>`;
+  document.getElementById('card-details').innerHTML =
+    `出生：${b.birth || '—'}<br>身高：${b.height ? b.height+'cm' : '—'} 血型：${b.blood || '—'}<br>联系方式：${b.phone || '—'}`;
+
+  // Render card sections
+  const sections = document.getElementById('card-sections');
+  if (!p || (!p.history.length && !p.medicines.length && !p.allergies.length && !p.surgeries.length)) {
+    sections.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:20px"><div class="empty-icon">📋</div><p>请先建立档案<br>点击上方快速操作开始录入</p></div>';
+  } else {
+    let html = '';
+    if (p.history.length) {
+      html += `<div class="card-section"><div class="card-section-title">主要诊断</div><div class="card-section-content">`;
+      html += p.history.map(h => `${h.disease}${h.duration ? '（'+h.duration+'）' : ''}`).join('&nbsp;&nbsp;');
+      html += '</div></div>';
+    }
+    if (p.allergies.length) {
+      html += `<div class="card-section"><div class="card-section-title">药物过敏史</div><div class="card-section-content tag-red">`;
+      html += p.allergies.map(a => `${a.item}${a.reaction ? '（'+a.reaction+'）' : ''}`).join('&nbsp;&nbsp;');
+      html += '</div></div>';
+    }
+    if (p.medicines.length) {
+      html += `<div class="card-section card-section-full"><div class="card-section-title">正在服用药物（${p.medicines.length}种）</div><div class="card-section-content">`;
+      html += p.medicines.map(m => `${m.name}${m.dose ? ' '+m.dose : ''}${m.freq ? ' '+m.freq : ''}`).join('<br>');
+      html += '</div></div>';
+    }
+    if (p.surgeries.length) {
+      html += `<div class="card-section card-section-full"><div class="card-section-title">重要手术史</div><div class="card-section-content tag-blue">`;
+      html += p.surgeries.map(s => `${s.name}${s.date ? '（'+s.date+'）' : ''}`).join('&nbsp;&nbsp;');
+      html += '</div></div>';
+    }
+    if (b.note) {
+      html += `<div class="card-section card-section-full"><div class="card-section-title">其他</div><div class="card-section-content">${b.note}</div></div>`;
+    }
+    sections.innerHTML = html;
+  }
+
+  // Updated date
+  document.getElementById('card-updated').textContent = p ? `更新于 ${p.updatedAt || '—'}` : '尚未录入数据';
+}
+
+function renderCardView() {
+  const p = getCurrentProfile();
+  const el = document.getElementById('card-view-content');
+  if (!p) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>请先选择档案</p></div>';
+    return;
+  }
+  const b = p.basic || {};
+  const age = b.birth ? calcAge(b.birth) : '—';
+  el.innerHTML = `
+    <div style="background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:14px;padding:16px;color:white;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid rgba(255,255,255,0.4)">${p.gender==='female'?'👵':'👴'}</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:700;font-family:'Noto Serif SC',serif">${b.name || p.nickname} <span style="font-size:0.8rem;opacity:0.8">${p.gender==='female'?'♀':'♂'} ${age}岁</span></div>
+          <div style="font-size:0.72rem;opacity:0.82;margin-top:3px">出生：${b.birth||'—'} · 血型：${b.blood||'—'}<br>身高：${b.height||'—'}cm · 体重：${b.weight||'—'}kg<br>📞 ${b.phone||'—'}</div>
+        </div>
+      </div>
+    </div>
+    ${p.history.length ? `<div class="view-section"><div class="view-section-title">主要诊断</div>${p.history.map(h=>`<div style="font-size:0.85rem;padding:6px 0;border-bottom:1px solid var(--border);color:var(--text-dark)">${h.disease}${h.duration?'（'+h.duration+'）':''}</div>`).join('')}</div>` : ''}
+    ${p.medicines.length ? `<div class="view-section"><div class="view-section-title">正在服用药物</div>${p.medicines.map(m=>`<div class="med-view-item"><div><div class="med-name">${m.name}</div><div class="med-meta">${m.freq||'—'}</div></div><div class="med-dose">${m.dose||'—'}</div></div>`).join('')}</div>` : ''}
+    ${p.allergies.length ? `<div class="view-section"><div class="view-section-title">⚠️ 过敏史</div><div style="margin-top:6px">${p.allergies.map(a=>`<span class="allergy-tag">${a.item}${a.reaction?'·'+a.reaction:''}</span>`).join('')}</div></div>` : ''}
+    ${p.surgeries.length ? `<div class="view-section"><div class="view-section-title">手术史</div><div style="margin-top:6px">${p.surgeries.map(s=>`<span class="history-tag">${s.name}${s.date?'·'+s.date:''}</span>`).join('')}</div></div>` : ''}
+    ${b.emergency ? `<div style="background:var(--gold-light);border:1px solid #f0d090;border-radius:10px;padding:10px 12px;font-size:0.78rem;color:var(--text-dark)"><b>紧急联系：</b>${b.emergency}</div>` : ''}
+  `;
+}
+
+// ===== CHECKLIST =====
+function renderChecklist() {
+  const p = getCurrentProfile();
+  const el = document.getElementById('checklist-items');
+
+  const baseQuestions = [
+    { q: '请医生查看用药情况是否需要调整', sub: '当前用药：' + (p && p.medicines.length ? p.medicines.map(m=>m.name).join('、') : '未录入') },
+    { q: '近期血压/血糖/心率控制情况如何', sub: '请告知最近一次测量数值' },
+    { q: '过敏史确认', sub: p && p.allergies.length ? '⚠️ 过敏：' + p.allergies.map(a=>a.item).join('、') : '无已知过敏史' },
+    { q: '最近的检查结果是否正常', sub: '是否需要复查相关指标' },
+    { q: '是否需要增减检查项目', sub: '根据当前病情建议' },
+  ];
+
+  if (p && p.history.length) {
+    p.history.forEach(h => {
+      baseQuestions.unshift({ q: `${h.disease}目前控制情况如何`, sub: `病程：${h.duration || '未知'}` });
+    });
+  }
+
+  const checks = Array(baseQuestions.length).fill(false);
+
+  el.innerHTML = baseQuestions.map((item, i) => `
+    <div class="checklist-modal-item">
+      <div class="check-circle" id="check-${i}" onclick="toggleCheck(${i},${baseQuestions.length})">✓</div>
+      <div>
+        <div class="checklist-modal-text">${item.q}</div>
+        <div class="checklist-modal-sub">${item.sub}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCheck(i, total) {
+  const el = document.getElementById('check-' + i);
+  el.classList.toggle('checked');
+}
+
+// ===== REPORT =====
+function renderReport() {
+  const p = getCurrentProfile();
+  const el = document.getElementById('report-content');
+  if (!p) {
+    el.innerHTML = '<div class="report-card"><div class="empty-state"><div class="empty-icon">📊</div><p>请先选择档案</p></div></div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="report-card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px">📊 ${p.nickname} · 健康摘要</div>
+      <div class="report-stat-row">
+        <div class="stat-box">
+          <div class="stat-num">${p.history.length}</div>
+          <div class="stat-label">慢性病数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${p.medicines.length}</div>
+          <div class="stat-label">在用药物</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${p.allergies.length}</div>
+          <div class="stat-label">过敏项目</div>
+        </div>
+      </div>
+      ${p.medicines.length ? `
+      <div style="margin-top:8px">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--green-dark);border-left:3px solid var(--green-light);padding-left:8px;margin-bottom:10px">💊 用药提醒</div>
+        ${p.medicines.map(m=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+            <div><span style="font-weight:500">${m.name}</span> ${m.dose}</div>
+            <span style="color:var(--text-light);font-size:0.72rem">${m.freq}</span>
+          </div>
+        `).join('')}
+      </div>` : ''}
+      ${p.allergies.length ? `
+      <div style="margin-top:14px;background:#fde8e8;border-radius:10px;padding:12px">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--red-soft);margin-bottom:8px">⚠️ 过敏警示</div>
+        ${p.allergies.map(a=>`<span class="allergy-tag">${a.item}</span>`).join('')}
+      </div>` : ''}
+      ${p.surgeries.length ? `
+      <div style="margin-top:14px">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--green-dark);border-left:3px solid var(--blue-soft);padding-left:8px;margin-bottom:10px">🔬 手术史</div>
+        ${p.surgeries.map(s=>`<span class="history-tag">${s.name} ${s.date||''}</span>`).join('')}
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function renderMyPage() {
+  const p = getCurrentProfile();
+  document.getElementById('my-page-ava').textContent = p ? (p.gender === 'female' ? '👵' : '👴') : '🏠';
+  document.getElementById('my-page-name').textContent = p ? p.nickname + '的档案' : '长辈随身';
+}
+
+function confirmClear() {
+  if (!appData.currentProfileId) { showToast('请先选择档案'); return; }
+  const p = getCurrentProfile();
+  if (confirm(`确定要清除 ${p.nickname} 的所有数据吗？此操作不可恢复。`)) {
+    appData.profiles = appData.profiles.filter(x => x.id !== appData.currentProfileId);
+    appData.currentProfileId = appData.profiles.length ? appData.profiles[0].id : null;
+    saveData();
+    updateUI();
+    renderMyPage();
+    showToast('已清除档案数据');
+  }
+}
+
+// ===== INIT =====
+updateUI();
+</script>
+</body>
+</html>
